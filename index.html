@@ -1,0 +1,305 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Таланты — карта состояния проекта</title>
+<style>
+  :root{
+    --pg:#f6f5f2; --card:#ffffff; --ink:#23211c; --ink2:#5b574d; --mut:#8b867a; --ln:#e5e2da;
+    --ok:#2e7d43; --ok-bg:#e3f1e6; --part:#9a6b00; --part-bg:#f7ecd2; --todo:#b3362b; --todo-bg:#f9e4e1;
+    --acc:#584bd2;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --pg:#161511; --card:#201f1a; --ink:#ece9e1; --ink2:#b6b2a6; --mut:#847f72; --ln:#35332b;
+      --ok:#6fc287; --ok-bg:#1d3323; --part:#e0b34d; --part-bg:#37301a; --todo:#e8887e; --todo-bg:#3b201d;
+      --acc:#a49af0; }
+  }
+  :root[data-theme="dark"]{ --pg:#161511; --card:#201f1a; --ink:#ece9e1; --ink2:#b6b2a6; --mut:#847f72; --ln:#35332b;
+      --ok:#6fc287; --ok-bg:#1d3323; --part:#e0b34d; --part-bg:#37301a; --todo:#e8887e; --todo-bg:#3b201d; --acc:#a49af0; }
+  :root[data-theme="light"]{ --pg:#f6f5f2; --card:#ffffff; --ink:#23211c; --ink2:#5b574d; --mut:#8b867a; --ln:#e5e2da;
+      --ok:#2e7d43; --ok-bg:#e3f1e6; --part:#9a6b00; --part-bg:#f7ecd2; --todo:#b3362b; --todo-bg:#f9e4e1; --acc:#584bd2; }
+
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--pg); color:var(--ink);
+        font:16px/1.55 -apple-system,"SF Pro Text",Segoe UI,Roboto,sans-serif; padding:34px 20px 90px; }
+  .deck{ max-width:1060px; margin:0 auto; display:flex; flex-direction:column; gap:26px; }
+
+  .slide{ background:var(--card); border:1px solid var(--ln); border-radius:18px; padding:34px 40px 36px; }
+  .kick{ font-size:12px; font-weight:600; color:var(--mut); letter-spacing:.06em; }
+  h1{ font-size:34px; margin:6px 0 10px; letter-spacing:-.01em; text-wrap:balance; }
+  h2{ font-size:23px; margin:4px 0 16px; letter-spacing:-.01em; }
+  .sub{ color:var(--ink2); max-width:70ch; margin:0; }
+
+  .legend{ display:flex; gap:18px; flex-wrap:wrap; margin-top:20px; font-size:13.5px; color:var(--ink2); }
+  .dot{ display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  .d-ok{ background:var(--ok); } .d-part{ background:var(--part); } .d-todo{ background:var(--todo); }
+
+  /* status chips */
+  .st{ display:inline-block; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:99px; white-space:nowrap; }
+  .st.ok{ background:var(--ok-bg); color:var(--ok); }
+  .st.part{ background:var(--part-bg); color:var(--part); }
+  .st.todo{ background:var(--todo-bg); color:var(--todo); }
+
+  /* block map */
+  .map{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin-top:8px; }
+  .blk{ border:1.5px solid var(--ln); border-radius:14px; padding:16px 18px; }
+  .blk h3{ margin:0 0 4px; font-size:16.5px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .blk p{ margin:4px 0 0; font-size:13.5px; color:var(--ink2); }
+  .blk.ok{ border-color:var(--ok); } .blk.part{ border-color:var(--part); } .blk.todo{ border-color:var(--todo); }
+
+  /* progress */
+  .prog{ margin-top:10px; }
+  .prog .lbl{ display:flex; justify-content:space-between; font-size:12.5px; color:var(--ink2); margin-bottom:4px; }
+  .bar{ height:8px; border-radius:4px; background:var(--ln); overflow:hidden; display:flex; }
+  .bar i{ display:block; height:100%; }
+
+  /* flow diagram */
+  .flow{ display:flex; align-items:stretch; gap:0; flex-wrap:wrap; margin:14px 0 4px; }
+  .fnode{ border:1.5px solid var(--ln); border-radius:12px; padding:10px 14px; font-size:13px; font-weight:600;
+          background:var(--pg); display:flex; flex-direction:column; justify-content:center; min-width:118px; }
+  .fnode small{ font-weight:400; color:var(--ink2); font-size:11.5px; }
+  .farr{ align-self:center; padding:0 10px; color:var(--mut); font-size:18px; }
+  .fnode.ok{ border-color:var(--ok); } .fnode.part{ border-color:var(--part); } .fnode.todo{ border-color:var(--todo); }
+
+  /* vertical pipeline */
+  .pipe{ display:flex; flex-direction:column; gap:0; margin-top:10px; max-width:640px; }
+  .pnode{ border:1.5px solid var(--ln); border-radius:12px; padding:12px 16px; background:var(--pg); }
+  .pnode b{ font-size:14px; }
+  .pnode span{ display:block; font-size:12.5px; color:var(--ink2); margin-top:2px; }
+  .parr{ text-align:center; color:var(--mut); font-size:17px; line-height:1.6; }
+
+  table{ border-collapse:collapse; width:100%; margin-top:10px; font-size:14px; }
+  th{ text-align:left; font-size:12px; color:var(--mut); font-weight:600; letter-spacing:.04em; padding:8px 12px 6px 0; border-bottom:1px solid var(--ln); }
+  td{ padding:9px 12px 9px 0; border-bottom:1px solid var(--ln); vertical-align:top; }
+  td:first-child{ font-weight:600; }
+  .num{ font-variant-numeric:tabular-nums; }
+
+  .cols3{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:10px; }
+  .qcard{ border-radius:14px; padding:16px 18px; }
+  .qcard.term{ background:var(--todo-bg); } .qcard.model{ background:var(--part-bg); } .qcard.meth{ background:var(--pg); border:1.5px solid var(--ln); }
+  .qcard h3{ margin:0 0 6px; font-size:15px; }
+  .qcard .big{ font-size:34px; font-weight:700; line-height:1; margin:2px 0 8px; }
+  .qcard ul{ margin:6px 0 0; padding-left:18px; font-size:12.5px; color:var(--ink2); }
+  .qcard li{ margin:3px 0; }
+
+  .next{ counter-reset:n; display:flex; flex-direction:column; gap:10px; margin-top:8px; max-width:720px; }
+  .nx{ display:flex; gap:14px; align-items:flex-start; border:1px solid var(--ln); border-radius:12px; padding:12px 16px; }
+  .nx::before{ counter-increment:n; content:counter(n); flex:none; width:26px; height:26px; border-radius:50%;
+               background:var(--acc); color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; margin-top:2px; }
+  .nx b{ display:block; font-size:14.5px; }
+  .nx span{ font-size:12.5px; color:var(--ink2); }
+</style>
+
+<div class="deck">
+
+<!-- ============ 1. TITLE ============ -->
+<section class="slide">
+  <div class="kick">ПРОЕКТ «ТАЛАНТЫ» · КАРТА СОСТОЯНИЯ · 23 ИЮЛЯ 2026</div>
+  <h1>Что у нас готово, что описано, что — нет</h1>
+  <p class="sub">Всё, что накоплено в проекте, одним взглядом: шесть направлений, их статус и открытые вопросы. Источник — файлы репозитория nastya-talanty (GitHub, синхронизирован).</p>
+  <div class="legend">
+    <span><i class="dot d-ok"></i>Готово / описано</span>
+    <span><i class="dot d-part"></i>Частично, в работе</span>
+    <span><i class="dot d-todo"></i>Не описано / не начато</span>
+  </div>
+</section>
+
+<!-- ============ 2. PROJECT MAP ============ -->
+<section class="slide">
+  <div class="kick">СЛАЙД 2</div>
+  <h2>Карта проекта: шесть направлений</h2>
+  <div class="map">
+    <div class="blk part">
+      <h3>Методология <span class="st part">в работе</span></h3>
+      <p>Словарь · 7 принципов Талы · канва распаковки · концепция работы с клиентом. Каркас есть, 9 терминов и 16 вопросов открыты.</p>
+    </div>
+    <div class="blk ok">
+      <h3>Тренер Тала <span class="st ok">описано</span></h3>
+      <p>Суть, 3 роли, характер, ТЗ, конвейер данных, входы/выходы. Имя закреплено. Открыт голос и границы проактивности.</p>
+    </div>
+    <div class="blk ok">
+      <h3>Модель (математика) <span class="st ok">описано</span></h3>
+      <p>Формулы, зоны Z1–Z6, тройка Фрила, Сила. Работает как каркас; 7 вопросов на проверку кейсами.</p>
+    </div>
+    <div class="blk part">
+      <h3>Кейсы <span class="st part">1 готов</span></h3>
+      <p>Канва распаковки (12 блоков) готова. Кейс Анастасии Рунич — полный. Дальше — сбор по канве.</p>
+    </div>
+    <div class="blk part">
+      <h3>Дизайн приложения <span class="st part">концепты</span></h3>
+      <p>Выбраны 2 референса (Glass Future, Editorial Warm), 6 экранов в Pencil. Финальный стиль не выбран, 5 экранов не сверстаны.</p>
+    </div>
+    <div class="blk ok">
+      <h3>Инфраструктура <span class="st ok">готово</span></h3>
+      <p>GitHub-репозиторий, синхронизация с любых устройств, VS Code, Pencil, экспорт макетов. Приложение kniga работает локально.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. МЕТОДОЛОГИЯ ============ -->
+<section class="slide">
+  <div class="kick">СЛАЙД 3 · МЕТОДОЛОГИЯ.MD</div>
+  <h2>Методология: структура и готовность</h2>
+  <div class="flow">
+    <div class="fnode part">Часть 1 · Словарь<small>20 терминов описано, 9 — нет</small></div>
+    <div class="farr">→</div>
+    <div class="fnode ok">Часть 2 · 7 принципов<small>ядро: переход в большую игру</small></div>
+    <div class="farr">→</div>
+    <div class="fnode ok">Канва распаковки<small>12 блоков (в файле кейсов)</small></div>
+    <div class="farr">→</div>
+    <div class="fnode part">Концепция работы<small>каркас 5 этапов, черновик</small></div>
+  </div>
+  <div class="prog">
+    <div class="lbl"><span>Словарь: описано 20 из 29</span><span class="num">69%</span></div>
+    <div class="bar"><i style="width:69%; background:var(--ok);"></i><i style="width:31%; background:var(--todo);"></i></div>
+  </div>
+  <table>
+    <tr><th>Блок</th><th>Что внутри</th><th>Статус</th></tr>
+    <tr><td>7 принципов Талы</td><td>идентичность → состояние → работа с возвратами → минимальное действие → вечерний разбор → банк побед → новая история</td><td><span class="st ok">описано</span></td></tr>
+    <tr><td>Формула перехода</td><td>Решение → Состояние → Действие → Победа → Новая идентичность → Новая жизнь</td><td><span class="st ok">описано</span></td></tr>
+    <tr><td>Принципы модели</td><td>рост в восстановлении, вызов выше мастерства, ближняя зона…</td><td><span class="st ok">описано</span></td></tr>
+    <tr><td>Паттерны из кейсов</td><td>Ксюша, Алена, выезд с Димитрисом, перевозбуждение</td><td><span class="st part">пополняется</span></td></tr>
+    <tr><td>Терминология</td><td>«слив», «микро-реп», «80/20», «три сосуда», «серия» — под замену</td><td><span class="st todo">решить</span></td></tr>
+  </table>
+</section>
+
+<!-- ============ 4. ТАЛА ============ -->
+<section class="slide">
+  <div class="kick">СЛАЙД 4 · ТРЕНЕР.MD</div>
+  <h2>Тала: описана почти целиком</h2>
+  <div class="map" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));">
+    <div class="blk ok"><h3>Суть <span class="st ok">✓</span></h3><p>Не ассистент — персональный тренер большой игры. Тренирует сильную версию себя.</p></div>
+    <div class="blk ok"><h3>Три роли <span class="st ok">✓</span></h3><p>Тренер состояния · Зеркало игры · Спарринг-партнёр.</p></div>
+    <div class="blk ok"><h3>Характер <span class="st ok">✓</span></h3><p>Строгая из уважения к потенциалу; не покупается на отмазки; не ломает, а собирает.</p></div>
+    <div class="blk ok"><h3>ТЗ-принципы <span class="st ok">✓</span></h3><p>Тала слушает голосом, задаёт вопросы, выявляет потоковые роли, подсвечивает победы.</p></div>
+  </div>
+  <h3 style="margin:22px 0 2px; font-size:16px;">Конвейер данных: каждый разговор пополняет три хранилища</h3>
+  <div class="pipe">
+    <div class="pnode"><b>Проявилась роль или талант</b><span>Тала фиксирует с клиентом («я вижу в тебе это — согласен?») → <b>Паспорт уникальности</b></span></div>
+    <div class="parr">↓</div>
+    <div class="pnode"><b>Замечен блокирующий шаблон</b><span>→ раздел <b>Тренировки</b>; отработанный шаблон = аутентичная победа → Банк побед</span></div>
+    <div class="parr">↓</div>
+    <div class="pnode"><b>Клиент делится историями</b><span>→ собирается <b>История жизни</b> (путь героя) → кейс в «Коллекцию судеб» → каждый участник — герой будущей книги</span></div>
+  </div>
+  <p class="sub" style="margin-top:14px;">Открыто: голос (тембр, технология realtime), граница проактивности, одна личность или адаптация под тип пользователя.</p>
+</section>
+
+<!-- ============ 5. МОДЕЛЬ ============ -->
+<section class="slide">
+  <div class="kick">СЛАЙД 5 · МОДЕЛЬ-ТАЛАНТОВ.MD</div>
+  <h2>Модель: математика энергоменеджмента</h2>
+  <div class="flow">
+    <div class="fnode ok">Талант × Опыт<small>= Мастерство</small></div>
+    <div class="farr">→</div>
+    <div class="fnode ok">Вызов − Мастерство<small>= Нагрузка · зоны Z1–Z6</small></div>
+    <div class="farr">→</div>
+    <div class="fnode ok">E внутр. + E внеш.<small>= Энергия</small></div>
+    <div class="farr">→</div>
+    <div class="fnode ok">Производительность − Дефицит<small>= Форма (Фрил)</small></div>
+    <div class="farr">→</div>
+    <div class="fnode part">Сила<small>накопительная · формулировка ⚠️</small></div>
+  </div>
+  <table>
+    <tr><th>Готово</th><th>Открыто (проверять на кейсах)</th></tr>
+    <tr>
+      <td style="font-weight:400; color:var(--ink2);">Зоны интенсивности со шкалой «скучно → интересно → прикольно → капец»; рост через восстановление; ближняя зона роста; замер двумя вопросами («получилось?» / «слил или зарядился?»); UX — интуитивные ползунки, без расчётов.</td>
+      <td style="font-weight:400; color:var(--ink2);">Плюс или умножение (нагрузка ↔ энергия); границы коэффициента K; формула потока при большом разрыве; шкала 0–100 или накопительная; конвертация Силы в возможности; индивидуальная скорость восстановления; разделение E_in / E_out в ежедневном замере.</td>
+    </tr>
+  </table>
+</section>
+
+<!-- ============ 6. КЕЙСЫ ============ -->
+<section class="slide">
+  <div class="kick">СЛАЙД 6 · КЕЙСЫ (КОЛЛЕКЦИЯ СУДЕБ).MD</div>
+  <h2>Кейсы: канва готова, коллекция началась</h2>
+  <div class="flow">
+    <div class="fnode ok">Канва распаковки<small>12 блоков + формула истории</small></div>
+    <div class="farr">→</div>
+    <div class="fnode ok">Кейс №1 · Анастасия Рунич<small>«У меня было всё. Кроме желания просыпаться по утрам»</small></div>
+    <div class="farr">→</div>
+    <div class="fnode todo">Следующие кейсы<small>по канве · из работы Талы с клиентами</small></div>
+  </div>
+  <p class="sub">Формула любой истории: Исходная реальность → Боль → Ложное объяснение → Неудачные попытки → Перелом → Главное открытие → Новая модель → Новая жизнь. Конвейер Талы автоматически собирает материал для новых кейсов.</p>
+</section>
+
+<!-- ============ 7. ДИЗАЙН ============ -->
+<section class="slide">
+  <div class="kick">СЛАЙД 7 · DESIGN / PENCIL</div>
+  <h2>Дизайн: два живых концепта, финал не выбран</h2>
+  <div class="flow">
+    <div class="fnode" style="opacity:.55;">6 ранних направлений<small>отклонены</small></div>
+    <div class="farr">→</div>
+    <div class="fnode ok">Glass Future<small>тёмный · орб · графики · 3 экрана</small></div>
+    <div class="farr">+</div>
+    <div class="fnode ok">Editorial Warm<small>крем · антиква · фото · 3 экрана</small></div>
+    <div class="farr">→</div>
+    <div class="fnode todo">Финальный стиль<small>выбрать или смешать</small></div>
+  </div>
+  <div class="prog">
+    <div class="lbl"><span>Экраны: сверстано 6 из 11 типовых</span><span class="num">55%</span></div>
+    <div class="bar"><i style="width:55%; background:var(--ok);"></i><i style="width:45%; background:var(--todo);"></i></div>
+  </div>
+  <p class="sub" style="margin-top:10px;">Сверстаны: Главная ×2, Траектория, Путь, Люди ×2. Не сверстаны: Помощник (голос live), Паспорт уникальности, Журнал побед, Знание, Фиксация показателей. Исходники — в Pencil, PNG — в design/exports, галереи — по ссылкам-артефактам.</p>
+</section>
+
+<!-- ============ 8. ОТКРЫТЫЕ ВОПРОСЫ ============ -->
+<section class="slide">
+  <div class="kick">СЛАЙД 8 · СВОДНАЯ ДОСКА</div>
+  <h2>Открытые вопросы: 25</h2>
+  <div class="cols3">
+    <div class="qcard term">
+      <h3>Термины без определения</h3>
+      <div class="big">9</div>
+      <ul>
+        <li>Большая игра (есть черновик)</li>
+        <li>Внутренний гений</li>
+        <li>Синергичные союзы</li>
+        <li>Сценарий большой игры</li>
+        <li>Траектория</li>
+        <li>ДНК личности</li>
+        <li>Метасмысл</li>
+        <li>Талант (переописать)</li>
+        <li>Сила (исправить)</li>
+      </ul>
+    </div>
+    <div class="qcard model">
+      <h3>Вопросы модели</h3>
+      <div class="big">7</div>
+      <ul>
+        <li>Плюс или умножение</li>
+        <li>Границы коэффициента K</li>
+        <li>Формула потока при разрыве</li>
+        <li>Шкала 0–100 vs накопительная</li>
+        <li>Сила → возможности</li>
+        <li>Скорость восстановления</li>
+        <li>E_in / E_out в замере</li>
+      </ul>
+    </div>
+    <div class="qcard meth">
+      <h3>Вопросы методологии</h3>
+      <div class="big">9</div>
+      <ul>
+        <li>Замена слов «слив» и «микро-реп» (5 мест / 1 место)</li>
+        <li>Судьба «трёх сосудов», «80/20», «серии»</li>
+        <li>Утренний ритуал: формат</li>
+        <li>Сценарий стартовой диагностики Талы</li>
+        <li>Граница с зоной Димитриса</li>
+        <li>Сшивка 7 принципов с математикой</li>
+        <li>Согласие клиента на историю в книге</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. NEXT ============ -->
+<section class="slide">
+  <div class="kick">СЛАЙД 9</div>
+  <h2>Ближайшие шаги (предложение)</h2>
+  <div class="next">
+    <div class="nx"><div><b>Закрыть словарь</b><span>9 терминов — наговорить определения, я вписываю. Это разблокирует ТЗ для Талы и тексты продукта.</span></div></div>
+    <div class="nx"><div><b>Решить замену «слив» / «микро-реп»</b><span>Два слова — и я переписываю все места разом.</span></div></div>
+    <div class="nx"><div><b>Сценарий стартовой диагностики</b><span>Какие вопросы Тала задаёт на распаковке и в каком порядке — сердце продукта.</span></div></div>
+    <div class="nx"><div><b>Выбрать дизайн-направление</b><span>Glass Future / Editorial Warm / гибрид — и доверстать 5 недостающих экранов.</span></div></div>
+    <div class="nx"><div><b>Второй кейс по канве</b><span>Проверить канву на чужой истории, не только на своей.</span></div></div>
+  </div>
+</section>
+
+</div>
+</html>
